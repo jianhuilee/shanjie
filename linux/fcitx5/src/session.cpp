@@ -74,6 +74,11 @@ bool Session::handleKey(Client &client, const KeyInput &in) {
         }
     }
 
+    // Space in the open vertical window turns the page, as on fcitx5's other input methods, rather than
+    // the core's one item down (keys-and-composition.md rule 5v, which follows Apple's vertical window).
+    if (key->kind == KindSpace && key->modifiers == 0 && lastVertical_ == 1 && lastSelected_ >= 0)
+        return turnPage(client);
+
     if (!composing_) {
         const std::optional<std::string> left = client.leftContext();
         engine_.setLeftContext(left ? left->c_str() : nullptr);
@@ -98,6 +103,21 @@ bool Session::handleKey(Client &client, const KeyInput &in) {
     if (!r.out.handled && r.out.commit.empty()) return false;
     apply(client, r.out);
     return r.out.handled;
+}
+
+// Page Down (rule 5p); on the last page, back to the first page's first item as the horizontal Space
+// does (rule 5): Page Up goes back nine at a time and selects the first item it shows.
+bool Session::turnPage(Client &client) {
+    const bool last = lastShown_.first + lastCount_ >= lastShown_.total;
+    Result r = engine_.key(ShanjieKey{last ? KindPageUp : KindPageDown, 0, 0});
+    for (uint32_t n = 0; last && r.code == 0 && r.out.first > 0 && n < lastShown_.total; n++)
+        r = engine_.key(ShanjieKey{KindPageUp, 0, 0});
+    if (r.code != 0) {
+        fail(client, "shanjie_engine_key", r.code);
+        return false;
+    }
+    apply(client, r.out);
+    return true;
 }
 
 void Session::pick(Client &client, uint32_t index) {

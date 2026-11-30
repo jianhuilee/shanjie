@@ -53,6 +53,8 @@ otherwise they type Zhuyin. A page holds nine items, so `;` is spare.
 - Applications that do not report surrounding text give the first word of a composition no left context.
 - Page Up and Page Down page the open candidate window; in any other state, or with a modifier, they
   go to the application and the composition stays open (on macOS they commit it first).
+- Space in the open candidate window turns to the next page, and after the last page back to the first,
+  as on fcitx5's other input methods. The macOS app's vertical window moves one item, as Apple's does.
 - The semantic rerank uses the core's portable path, not Accelerate. On x86-64 with AVX2 or AVX-512 it
   takes about 30 ms for a short sentence (well inside Enter's 100 ms wait for it); other CPUs, such as
   64-bit ARM, run the scalar kernel and are slower, so there an Enter pressed right after the last key

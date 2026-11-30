@@ -172,6 +172,28 @@ int main() {
         CHECK(c.commits.empty());
     }
 
+    // Space in the open vertical window turns the page, as fcitx5 users expect (not the core's one item
+    // down, rule 5v); after the last page it goes back to the first page's first item.
+    {
+        FakeClient c;
+        press(s, c, {KS, KU, K3, KSpace});
+        CHECK(c.candidatesVisible && c.shown.vertical == 1 && c.shown.first == 0 && c.shown.total > 9);
+        const uint32_t total = c.shown.total;
+        uint32_t first = 0;
+        int pages = 1;
+        while (first + c.shown.candidates.size() < total && pages < 100) {
+            CHECK(s.handleKey(c, key(KSpace)));
+            CHECK(c.shown.first > first && c.shown.selected == 0 && c.candidatesVisible);
+            first = c.shown.first;
+            pages++;
+        }
+        CHECK(pages == static_cast<int>((total + 8) / 9));
+        CHECK(s.handleKey(c, key(KSpace))); // past the last page: the first again
+        CHECK(c.candidatesVisible && c.shown.first == 0 && c.shown.selected == 0 && c.shown.total == total);
+        CHECK(c.commits.empty());
+        s.finish(c, false);
+    }
+
     // With nothing composed a page key is simply passed on.
     {
         FakeClient c;

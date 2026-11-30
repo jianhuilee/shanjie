@@ -93,6 +93,9 @@ Turns a physical keycode and modifier state into a `ShanjieKey`, or reports "not
   The XKB layout and dead keys therefore cannot change what the core receives, as on macOS
   (`docs/spec/macos-shell.md` §3).
 - Special keys: Return and keypad Enter, Space, Backspace, Delete, Escape, the four arrows, Home, End, Tab.
+- Space in the open vertical window (unmodified) turns the page instead of the core's rule 5v (one item
+  down, as Apple's vertical window does): the session sends Page Down, and on the last page Page Up until
+  the first page, so it behaves as the horizontal Space (rule 5) and as fcitx5's other input methods.
 - Page Up and Page Down map to kinds 14 and 15 through a separate function. The session sends them
   only while the last applied output had `candidate_vertical` 1 and no modifier is held. In every other
   state (no window, a prediction row, a composition, or a modifier held) they are passed to the

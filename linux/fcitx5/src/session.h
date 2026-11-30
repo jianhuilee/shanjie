@@ -83,6 +83,7 @@ private:
     void claim(Client &client);
     void apply(Client &client, const Output &out);
     void fail(Client &client, const char *what, int32_t code);
+    bool turnPage(Client &client);
     void onRerankDone(ShanjieRerankJob *job);
 
     // What an engine was built for: a result is current only if this still matches what is wanted.
