@@ -103,9 +103,10 @@ Turns a physical keycode and modifier state into a `ShanjieKey`, or reports "not
   when it is not showing a vertical window. They do not take the "outside the table" path, so they do
   not commit. The macOS shell commits here; this shell deliberately does not.
 - Modifiers: Shift bit 0, Control bit 1, Alt bit 2, Super bit 3, Caps Lock bit 4. AltGr (fcitx5's
-  `Mod5`, how layouts report their level-3 characters) is sent as Alt, the core's Option: such a key is
-  the layout's character, not the physical key's Zhuyin symbol, and the core passes Option keys through
-  without touching the composition (rule 1), as macOS does with its level-3 key. "Forget this word" is
+  `Mod5`, how layouts report their level-3 characters) is not sent to the core: such a key is the
+  layout's character, not the physical key's Zhuyin symbol, so the shell passes it to the application
+  without touching the composition. It is not sent as Alt, because the core types Option+printable keys
+  as full-width characters or eats them (rule 1o); Alt alone is the core's Option. "Forget this word" is
   therefore Super+Backspace. A compositor that grabs Super combinations will hide it; that is a known
   limitation of the first version.
 - Key releases are never translated.

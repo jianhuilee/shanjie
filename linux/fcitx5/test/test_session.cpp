@@ -312,11 +312,17 @@ int main() {
         shift.shift = true;
         CHECK(!s.handleKey(c, shift));
         CHECK(c.preedit == shown && c.commits.empty());
-        // AltGr (Mod5) arrives as Option: the core passes the key through and keeps the composition.
+        // AltGr (level 3) never reaches the core: the application gets the key, the composition stays.
         KeyInput altGrQ = key(16);
-        altGrQ.alt = true;
+        altGrQ.level3 = true;
         CHECK(!s.handleKey(c, altGrQ));
         CHECK(c.preedit == shown && c.commits.empty());
+        // Alt is Option and goes to the core: with the syllable finished, Option+Q types a full-width q
+        // into the composition (rule 1o).
+        KeyInput altQ = key(16);
+        altQ.alt = true;
+        CHECK(s.handleKey(c, altQ));
+        CHECK(c.commits.empty() && c.preedit == shown + "\xef\xbd\x91");
         s.finish(c, false);
     }
     {

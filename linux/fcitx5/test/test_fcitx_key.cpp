@@ -60,10 +60,15 @@ int main() {
     CHECK(!toKeyInput(Key(FcitxKey_S, KeyStates(KeyState::Shift), 0)).modifier);
 
     // AltGr: the layout reports its level-3 characters with Mod5. The physical Q (evdev 16, X 24) with
-    // Mod5 is `@` on such a layout; it goes to the core as Option, which passes it through.
-    auto altGr = translate(toKeyInput(Key(FcitxKey_at, KeyStates(KeyState::Mod5), 24)));
-    CHECK(altGr && altGr->ch == 'q' && (altGr->modifiers & ModAlt));
-    auto altGrNoCode = translate(toKeyInput(Key(FcitxKey_at, KeyStates(KeyState::Mod5), 0)));
-    CHECK(altGrNoCode && (altGrNoCode->modifiers & ModAlt));
+    // Mod5 is `@` on such a layout; it is marked level3, not Option, so the session passes it on.
+    const KeyInput altGr = toKeyInput(Key(FcitxKey_at, KeyStates(KeyState::Mod5), 24));
+    CHECK(altGr.level3 && !altGr.alt && altGr.evdev == 16);
+    const KeyInput altGrNoCode = toKeyInput(Key(FcitxKey_at, KeyStates(KeyState::Mod5), 0));
+    CHECK(altGrNoCode.level3 && !altGrNoCode.alt);
+    // Alt alone is the core's Option.
+    const KeyInput alt = toKeyInput(Key(FcitxKey_q, KeyStates(KeyState::Alt), 24));
+    CHECK(alt.alt && !alt.level3);
+    auto altKey = translate(alt);
+    CHECK(altKey && altKey->ch == 'q' && altKey->modifiers == ModAlt);
     TEST_MAIN_END();
 }

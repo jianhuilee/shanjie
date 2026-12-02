@@ -12,8 +12,10 @@ namespace fcitx {
 // one, so that it never counts as such an unknown key.
 //
 // AltGr: layouts report their level-3 characters with Mod5. Such a key is the layout's character, not
-// the physical key's Zhuyin symbol, so it goes to the core as Option (macOS's level-3 key), which passes
-// it through and keeps the composition (docs/spec/keys-and-composition.md §4, rule 1).
+// the physical key's Zhuyin symbol, so it is marked level3 and never goes to the core: the session passes
+// it to the application and keeps the composition. It is not sent as Option, because the core types
+// Option+printable keys as full-width characters or eats them (docs/spec/keys-and-composition.md §4.1,
+// rule 1o). Alt alone is the core's Option.
 // fcitx5's Key::isModifier, plus the lock and level-shift keys it leaves out (AltGr is ISO_Level3_Shift).
 inline bool isModifierSym(const Key &key) {
     switch (key.sym()) {
@@ -35,7 +37,8 @@ inline shanjie::KeyInput toKeyInput(const Key &key) {
     const KeyStates states = key.states();
     in.shift = states.test(KeyState::Shift);
     in.ctrl = states.test(KeyState::Ctrl);
-    in.alt = states.test(KeyState::Alt) || states.test(KeyState::Mod5);
+    in.alt = states.test(KeyState::Alt);
+    in.level3 = states.test(KeyState::Mod5);
     in.super = states.test(KeyState::Super) || states.test(KeyState::Super2);
     in.caps = states.test(KeyState::CapsLock);
     in.modifier = isModifierSym(key);

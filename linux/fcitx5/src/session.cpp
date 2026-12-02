@@ -47,6 +47,9 @@ bool Session::handleKey(Client &client, const KeyInput &in) {
         finish(client, false);
         return false;
     }
+    // An AltGr key is the layout's level-3 character: the application gets it and the composition stays
+    // as it is, the way the core treats an Option key under rule 1 on macOS.
+    if (in.level3) return false;
     engine_.setLearning(config_.learning);
 
     std::optional<ShanjieKey> key = translate(in);

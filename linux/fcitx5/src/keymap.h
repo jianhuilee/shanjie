@@ -21,6 +21,9 @@ enum Mod : uint32_t { ModShift = 1, ModControl = 2, ModAlt = 4, ModSuper = 8, Mo
 struct KeyInput {
     uint32_t evdev = 0;
     bool shift = false, ctrl = false, alt = false, super = false, caps = false;
+    // AltGr (level 3) is held: the key is the layout's level-3 character. It has no bit in ShanjieKey and
+    // never goes to the core; the session passes it to the application.
+    bool level3 = false;
     // The key is itself a modifier (Shift, Control, AltGr ...), whatever its code; the adapter knows it
     // from the keysym when the frontend gives no keycode.
     bool modifier = false;
